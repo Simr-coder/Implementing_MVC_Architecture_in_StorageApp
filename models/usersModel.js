@@ -9,7 +9,8 @@ name:{
 email:{
     type:String,
     required:true,
-    match:/^[a-zA-Z0-9]/
+    match:/^[a-zA-Z0-9]/,
+    unique:true
 },
 password:{
     type:String,

@@ -22,11 +22,11 @@ export const loginUser=async (req,res,next)=>{
 
 export const registerUser=async (req,res,next)=>{
     const {name,password,email}=req.body
-    const session=mongoose.startSession()
+    const session=await mongoose.startSession()
      try{
-        const u=await User.find({email:email}).lean();
-        if(u.length)
-           return res.status(409).json({msg:'already Exists!'})
+        // const u=await User.find({email:email}).lean();
+        // if(u.length)
+        //    return res.status(409).json({msg:'already Exists!'})
 
         const userId=new mongoose.Types.ObjectId()
         const rootDirId=new mongoose.Types.ObjectId()
@@ -51,6 +51,7 @@ export const registerUser=async (req,res,next)=>{
         res.status(201).json({message:'Created succesfully!'})
         }
         catch(err){
+            if(err.code==11000) return res.status(409).json({msg:'already Exists!'})  
             session.abortTransaction()
             if(err.code == 121 ) res.status(400).json({error:"Invalid Input"})
             else next(err)
