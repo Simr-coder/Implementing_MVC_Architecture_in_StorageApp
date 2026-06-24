@@ -1,18 +1,23 @@
 import User from '../models/usersModel.js'
 import Directory from '../models/directoryModel.js'
 import mongoose from 'mongoose'
+import crypto from 'crypto'
 
-
+export const key="my-secret-key123"
 export const loginUser=async (req,res,next)=>{
        const {password,email}=req.body
-       console.log(req.headers.cookie,"jjj");
+    //    console.log(req.headers.cookie,"jjj");
        const user=await User.findOne({email,password}).lean()
        
        if(user==[]){
         return res.status(404).json({err:"Invalid Credentials!"})
        }
-
-       res.cookie('uid',user._id.toString(),{
+const cookieParser=JSON.stringify({
+id:user._id.toString(),
+expriry:Date.now()/1000 + 1000*60*60*24
+})
+const mac=crypto.createHash('sha256').update(cookieParser).update(key).digest('base64url')
+       res.cookie('token',`${Buffer.from(cookieParser).toString('base64url')}.${mac}`,{
         httpOnly:true,
         maxAge:1000*60*60*24
     });
